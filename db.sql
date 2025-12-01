@@ -1,0 +1,237 @@
+-- ================================
+-- DANTECHDEVS IT COMPANY DATABASE
+-- ================================
+
+CREATE DATABASE IF NOT EXISTS DANTECHDEVS_SYSTEM;
+
+USE DANTECHDEVS_SYSTEM;
+
+-- ================================
+-- ROLES & USERS
+-- ================================
+
+CREATE TABLE ROLES (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    ROLE_NAME VARCHAR(50) NOT NULL UNIQUE,
+    CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE USERS (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    FULL_NAME VARCHAR(100) NOT NULL,
+    EMAIL VARCHAR(100) UNIQUE NOT NULL,
+    PHONE VARCHAR(20),
+    PASSWORD VARCHAR(255) NOT NULL,
+    ROLE_ID INT,
+    STATUS ENUM('active', 'inactive') DEFAULT 'active',
+    CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (ROLE_ID) REFERENCES ROLES(ID)
+);
+
+CREATE TABLE PERMISSIONS (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    ROLE_ID INT,
+    MODULE_NAME VARCHAR(50),
+    CAN_VIEW BOOLEAN DEFAULT 0,
+    CAN_CREATE BOOLEAN DEFAULT 0,
+    CAN_EDIT BOOLEAN DEFAULT 0,
+    CAN_DELETE BOOLEAN DEFAULT 0,
+    FOREIGN KEY (ROLE_ID) REFERENCES ROLES(ID)
+);
+
+-- ================================
+-- CLIENTS
+-- ================================
+
+CREATE TABLE CLIENTS (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    COMPANY_NAME VARCHAR(150),
+    CLIENT_NAME VARCHAR(100),
+    EMAIL VARCHAR(100),
+    PHONE VARCHAR(20),
+    ADDRESS TEXT,
+    STATUS ENUM('active', 'inactive') DEFAULT 'active',
+    CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ================================
+-- SERVICES (WEBSITES, SYSTEMS, HOSTING)
+-- ================================
+
+CREATE TABLE SERVICES (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    SERVICE_NAME VARCHAR(100) NOT NULL,
+    DESCRIPTION TEXT,
+    PRICE DECIMAL(10, 2) DEFAULT 0.00,
+    CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ================================
+-- PROJECTS
+-- ================================
+
+CREATE TABLE PROJECTS (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    CLIENT_ID INT,
+    SERVICE_ID INT,
+    PROJECT_NAME VARCHAR(150),
+    DESCRIPTION TEXT,
+    START_DATE DATE,
+    END_DATE DATE,
+    STATUS ENUM('pending', 'in_progress', 'completed', 'cancelled') DEFAULT 'pending',
+    CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (CLIENT_ID) REFERENCES CLIENTS(ID),
+    FOREIGN KEY (SERVICE_ID) REFERENCES SERVICES(ID)
+);
+
+-- ================================
+-- TASKS
+-- ================================
+
+CREATE TABLE TASKS (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    PROJECT_ID INT,
+    TITLE VARCHAR(150),
+    DESCRIPTION TEXT,
+    ASSIGNED_TO INT,
+    STATUS ENUM('pending', 'in_progress', 'completed') DEFAULT 'pending',
+    DUE_DATE DATE,
+    CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (PROJECT_ID) REFERENCES PROJECTS(ID),
+    FOREIGN KEY (ASSIGNED_TO) REFERENCES USERS(ID)
+);
+
+-- ================================
+-- STAFF
+-- ================================
+
+CREATE TABLE STAFF (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    USER_ID INT,
+    POSITION VARCHAR(100),
+    BASIC_SALARY DECIMAL(10, 2),
+    JOINED_AT DATE,
+    STATUS ENUM('active', 'inactive') DEFAULT 'active',
+    FOREIGN KEY (USER_ID) REFERENCES USERS(ID)
+);
+
+CREATE TABLE ATTENDANCE (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    STAFF_ID INT,
+    DATE DATE,
+    STATUS ENUM('present', 'absent', 'leave') DEFAULT 'present',
+    FOREIGN KEY (STAFF_ID) REFERENCES STAFF(ID)
+);
+
+-- ================================
+-- BILLING & PAYMENTS
+-- ================================
+
+CREATE TABLE INVOICES (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    CLIENT_ID INT,
+    INVOICE_NUMBER VARCHAR(100) UNIQUE,
+    ISSUE_DATE DATE,
+    DUE_DATE DATE,
+    TOTAL_AMOUNT DECIMAL(10, 2),
+    STATUS ENUM('unpaid', 'paid', 'partial') DEFAULT 'unpaid',
+    CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (CLIENT_ID) REFERENCES CLIENTS(ID)
+);
+
+CREATE TABLE PAYMENTS (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    INVOICE_ID INT,
+    AMOUNT DECIMAL(10, 2),
+    PAYMENT_METHOD VARCHAR(50),
+    PAYMENT_DATE DATE,
+    FOREIGN KEY (INVOICE_ID) REFERENCES INVOICES(ID)
+);
+
+-- ================================
+-- LOGIN LOGS
+-- ================================
+
+CREATE TABLE LOGIN_LOGS (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    USER_ID INT,
+    IP_ADDRESS VARCHAR(50),
+    LOGIN_TIME TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (USER_ID) REFERENCES USERS(ID)
+);
+
+-- ================================
+-- ACTIVITY LOGS
+-- ================================
+
+CREATE TABLE ACTIVITY_LOGS (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    USER_ID INT,
+    ACTION TEXT,
+    CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (USER_ID) REFERENCES USERS(ID)
+);
+
+-- ================================
+-- SYSTEM SETTINGS
+-- ================================
+
+CREATE TABLE SYSTEM_SETTINGS (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    SETTING_KEY VARCHAR(100),
+    SETTING_VALUE TEXT
+);
+
+-- ================================
+-- DEFAULT DATA (ADMIN)
+-- ================================
+
+INSERT INTO ROLES (
+    ROLE_NAME
+) VALUES (
+    'Admin'
+),
+(
+    'Developer'
+),
+(
+    'Staff'
+);
+
+INSERT INTO USERS (
+    FULL_NAME,
+    EMAIL,
+    PHONE,
+    PASSWORD,
+    ROLE_ID
+) VALUES (
+    'Super Admin',
+    'admin@dantechdevs.com',
+    '0712328150',
+    '$2y$10$abcdefghijklmnopqrstuv',
+    1
+);
+
+INSERT INTO SERVICES (
+    SERVICE_NAME,
+    DESCRIPTION,
+    PRICE
+) VALUES (
+    'Website Development',
+    'Design and development of websites',
+    30000
+),
+(
+    'System Development',
+    'Custom software development',
+    60000
+),
+(
+    'Web Hosting',
+    'Annual web hosting service',
+    5000
+);
+
+-- ================================
+-- ✅ DATABASE READY
+-- ================================
